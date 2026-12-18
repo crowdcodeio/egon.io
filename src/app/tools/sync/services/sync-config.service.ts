@@ -41,7 +41,7 @@ export function resolveSkaldUrl(
 ): string {
   const configured =
     configuredUrl === SAME_ORIGIN
-      ? baseUri.trim().replace(/\/+$/, '')
+      ? directoryOf(baseUri)
       : (configuredUrl ?? '').trim().replace(/\/+$/, '');
   const override = new URLSearchParams(search).get(SKALD_URL_QUERY_PARAMETER);
   if (override === null) {
@@ -51,6 +51,16 @@ export function resolveSkaldUrl(
     return '';
   }
   return localOrigin(override.trim()) ?? configured;
+}
+
+/** the directory of the base URI without file name, query and fragment; they must not end up in the service URL */
+function directoryOf(baseUri: string): string {
+  try {
+    const directory = new URL('.', baseUri);
+    return (directory.origin + directory.pathname).replace(/\/+$/, '');
+  } catch {
+    return '';
+  }
 }
 
 function localOrigin(url: string): string | undefined {

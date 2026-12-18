@@ -57,6 +57,16 @@ describe('SyncConfigService', () => {
       expect(resolveSkaldUrl('/', '?skald=', ORIGIN)).toEqual('');
     });
 
+    it('should leave file name, query and fragment of the page out of the service URL', () => {
+      expect(
+        resolveSkaldUrl('/', '', ORIGIN + '/stories/index.html?x=/../evil#y'),
+      ).toEqual(ORIGIN + '/stories');
+      expect(
+        resolveSkaldUrl('/', '', ORIGIN + '/?next=//evil.example'),
+      ).toEqual(ORIGIN);
+      expect(resolveSkaldUrl('/', '', 'nonsense')).toEqual('');
+    });
+
     it('should switch off with an empty configuration or an empty query parameter', () => {
       expect(resolveSkaldUrl('', '', ORIGIN)).toEqual('');
       expect(
