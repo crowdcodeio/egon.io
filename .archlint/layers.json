@@ -24,6 +24,13 @@
       ],
       "children": [
         {
+          "name": "sync",
+          "include": [
+            "*/sync/**"
+          ],
+          "mayUseAllBelow": true
+        },
+        {
           "name": "label-dictionary",
           "include": [
             "*/label-dictionary/**"

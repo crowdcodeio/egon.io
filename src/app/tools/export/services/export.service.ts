@@ -94,6 +94,37 @@ export class ExportService {
   downloadPNG(filename: string, withTitle: boolean): void {
     this.fileNameSignal.set(filename);
 
+    this.renderPNG(withTitle, (tempCanvas) => {
+      const png64 = tempCanvas.toDataURL('image/png');
+
+      downloadFile(png64, '', filename, '.png', false);
+    });
+  }
+
+  /** Renders the current story as PNG (white background) without downloading it. */
+  createPNGBlob(withTitle: boolean): Promise<Blob> {
+    return new Promise<Blob>((resolve, reject) => {
+      const started = this.renderPNG(
+        withTitle,
+        (tempCanvas) =>
+          tempCanvas.toBlob(
+            (blob) =>
+              blob ? resolve(blob) : reject(new Error('PNG rendering failed')),
+            'image/png',
+          ),
+        () => reject(new Error('PNG rendering failed')),
+      );
+      if (!started) {
+        reject(new Error('No canvas to render'));
+      }
+    });
+  }
+
+  private renderPNG(
+    withTitle: boolean,
+    onRendered: (tempCanvas: HTMLCanvasElement) => void,
+    onError?: () => void,
+  ): boolean {
     const canvas = document.getElementById('canvas');
     if (canvas) {
       const { svg, image, width, height } = this.pngService.createSvgAndImage(
@@ -115,20 +146,21 @@ export class ExportService {
           ctx.drawImage(image, 0, 0);
         }
 
-        const png64 = tempCanvas.toDataURL('image/png');
-
-        downloadFile(png64, '', filename, '.png', false);
+        onRendered(tempCanvas);
 
         // image source has to be removed to circumvent browser caching
+        image.onerror = null;
         image.src = '';
       };
       image.onchange = image.onload;
+      image.onerror = onError ?? null;
 
       image.width = width;
       image.height = height;
 
       image.src = 'data:image/svg+xml,' + svg;
     }
+    return !!canvas;
   }
 
   openDownloadDialog() {

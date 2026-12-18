@@ -1,0 +1,23 @@
+@if (enabled) {
+  <span
+    id="syncState"
+    class="material-icons-outlined syncState"
+    role="status"
+    [class.connected]="connected()"
+    [title]="stateDescription()"
+    [attr.aria-label]="stateDescription()"
+  >
+    {{ connected() ? "sync" : "sync_disabled" }}
+  </span>
+  <button
+    matButton
+    id="buttonSyncCommit"
+    title="Commit the story in the skald-service now"
+    [disabled]="!connected() || committing()"
+    [class.disabled]="!connected() || committing()"
+    (click)="commit()"
+  >
+    <span class="material-icons-outlined buttonIcon"> cloud_done </span>
+    Commit
+  </button>
+}

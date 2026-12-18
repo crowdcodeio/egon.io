@@ -25,6 +25,7 @@ import { DiagramJsPalette } from 'src/app/tools/modeler/diagram-js/type-interfac
 import { DiagramJsEventBus } from 'src/app/tools/modeler/diagram-js/type-interfaces/diagram-js-event-bus';
 import { DiagramJsSelection } from 'src/app/tools/modeler/diagram-js/type-interfaces/diagram-js-selection';
 import { EVENT_COMMANDSTACK_CHANGED } from 'src/app/tools/modeler/diagram-js/features/diagramJSConstants';
+import { Subject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -53,6 +54,10 @@ export class ModelerService {
   private encoded: string | undefined;
 
   private timer: NodeJS.Timeout | undefined;
+
+  // emits whenever a new modeler instance was created (initial start and every restart)
+  private readonly modelerCreatedSubject = new Subject<void>();
+  readonly modelerCreated$ = this.modelerCreatedSubject.asObservable();
 
   postInit(): void {
     this.checkCurrentVersion();
@@ -103,6 +108,8 @@ export class ModelerService {
 
     // expose modeler to window for debugging purposes
     assign(window, { egon: this.modeler });
+
+    this.modelerCreatedSubject.next();
   }
 
   private checkCurrentVersion() {

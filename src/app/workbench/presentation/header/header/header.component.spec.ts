@@ -9,6 +9,7 @@ import { ElementRegistryService } from 'src/app/tools/modeler/services/element-r
 import { SettingsService } from '../../../services/settings/settings.service';
 import { HeaderComponent } from './header.component';
 import { signal } from '@angular/core';
+import { SyncService } from '../../../../tools/sync/services/sync.service';
 
 describe('HeaderComponent', () => {
   let component: HeaderComponent;
@@ -57,6 +58,10 @@ describe('HeaderComponent', () => {
         {
           provide: SettingsService,
           useValue: MockService(SettingsService),
+        },
+        {
+          provide: SyncService,
+          useValue: MockService(SyncService),
         },
       ],
     }).compileComponents();

@@ -14,6 +14,7 @@ import { ModelerService } from './tools/modeler/services/modeler.service';
 import { ActivatedRoute } from '@angular/router';
 import { of, Observable } from 'rxjs';
 import { signal } from '@angular/core';
+import { SyncService } from './tools/sync/services/sync.service';
 
 describe('AppComponent', () => {
   let autosaveService: jasmine.SpyObj<AutosaveService>;
@@ -45,6 +46,7 @@ describe('AppComponent', () => {
           DirtyFlagService,
           ModelerService,
         ),
+        MockProvider(SyncService, { enabled: false }),
         MockProvider(ImportDomainStoryService, {
           automatedImportSuccessFull$(): Observable<void> {
             return of();

@@ -5,6 +5,8 @@
 export const environment = {
   production: false,
   version: '4.0.0-dev',
+  // base URL of the skald-service for live synchronisation; empty = off
+  skaldUrl: 'http://localhost:8080',
 };
 
 /*
