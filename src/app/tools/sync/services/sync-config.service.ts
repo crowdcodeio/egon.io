@@ -15,7 +15,7 @@ export class SyncConfigService {
   readonly baseUrl = resolveSkaldUrl(
     environment.skaldUrl,
     window.location.search,
-    window.location.origin,
+    document.baseURI,
   );
 
   readonly enabled = this.baseUrl.length > 0;
@@ -24,7 +24,7 @@ export class SyncConfigService {
   readonly clientId = createClientId();
 }
 
-/** configured URL of a build that is served next to the skald-service, under the same address */
+/** configured URL of a build that is served next to the skald-service: the service answers under the base href */
 export const SAME_ORIGIN = '/';
 
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
@@ -37,11 +37,11 @@ const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 export function resolveSkaldUrl(
   configuredUrl: string,
   search: string,
-  origin: string,
+  baseUri: string,
 ): string {
   const configured =
     configuredUrl === SAME_ORIGIN
-      ? origin
+      ? baseUri.trim().replace(/\/+$/, '')
       : (configuredUrl ?? '').trim().replace(/\/+$/, '');
   const override = new URLSearchParams(search).get(SKALD_URL_QUERY_PARAMETER);
   if (override === null) {

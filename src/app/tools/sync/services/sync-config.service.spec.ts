@@ -51,6 +51,9 @@ describe('SyncConfigService', () => {
 
     it('should use the address of the page when the build is served next to the service', () => {
       expect(resolveSkaldUrl('/', '', ORIGIN)).toEqual(ORIGIN);
+      expect(resolveSkaldUrl('/', '', ORIGIN + '/stories/')).toEqual(
+        ORIGIN + '/stories',
+      );
       expect(resolveSkaldUrl('/', '?skald=', ORIGIN)).toEqual('');
     });
 
