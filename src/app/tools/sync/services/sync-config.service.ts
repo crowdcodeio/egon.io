@@ -15,6 +15,7 @@ export class SyncConfigService {
   readonly baseUrl = resolveSkaldUrl(
     environment.skaldUrl,
     window.location.search,
+    window.location.origin,
   );
 
   readonly enabled = this.baseUrl.length > 0;
@@ -23,6 +24,9 @@ export class SyncConfigService {
   readonly clientId = createClientId();
 }
 
+/** configured URL of a build that is served next to the skald-service, under the same address */
+export const SAME_ORIGIN = '/';
+
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 
 /**
@@ -30,8 +34,15 @@ const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
  * The override only takes a service on this machine: a link must not be able to point Egon at a foreign server,
  * whose stories and icons would then be drawn here. Anything else falls back to the configured URL.
  */
-export function resolveSkaldUrl(configuredUrl: string, search: string): string {
-  const configured = (configuredUrl ?? '').trim().replace(/\/+$/, '');
+export function resolveSkaldUrl(
+  configuredUrl: string,
+  search: string,
+  origin: string,
+): string {
+  const configured =
+    configuredUrl === SAME_ORIGIN
+      ? origin
+      : (configuredUrl ?? '').trim().replace(/\/+$/, '');
   const override = new URLSearchParams(search).get(SKALD_URL_QUERY_PARAMETER);
   if (override === null) {
     return configured;

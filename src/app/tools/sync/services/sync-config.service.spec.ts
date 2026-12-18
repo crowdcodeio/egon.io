@@ -15,13 +15,15 @@ describe('SyncConfigService', () => {
   });
 
   describe('resolveSkaldUrl', () => {
+    const ORIGIN = 'https://skald.example';
+
     it('should use the configured URL without a query parameter', () => {
-      expect(resolveSkaldUrl('http://localhost:8080', '')).toEqual(
+      expect(resolveSkaldUrl('http://localhost:8080', '', ORIGIN)).toEqual(
         'http://localhost:8080',
       );
-      expect(resolveSkaldUrl('http://localhost:8080', '?storyUrl=x')).toEqual(
-        'http://localhost:8080',
-      );
+      expect(
+        resolveSkaldUrl('http://localhost:8080', '?storyUrl=x', ORIGIN),
+      ).toEqual('http://localhost:8080');
     });
 
     it('should let the query parameter name another service on this machine', () => {
@@ -29,6 +31,7 @@ describe('SyncConfigService', () => {
         resolveSkaldUrl(
           'http://localhost:8080',
           '?skald=http%3A%2F%2F127.0.0.1%3A9090%2F',
+          ORIGIN,
         ),
       ).toEqual('http://127.0.0.1:9090');
     });
@@ -40,15 +43,22 @@ describe('SyncConfigService', () => {
         '?skald=javascript%3Aalert(1)',
         '?skald=nonsense',
       ].forEach((search) =>
-        expect(resolveSkaldUrl('http://localhost:8080', search)).toEqual(
-          'http://localhost:8080',
-        ),
+        expect(
+          resolveSkaldUrl('http://localhost:8080', search, ORIGIN),
+        ).toEqual('http://localhost:8080'),
       );
     });
 
+    it('should use the address of the page when the build is served next to the service', () => {
+      expect(resolveSkaldUrl('/', '', ORIGIN)).toEqual(ORIGIN);
+      expect(resolveSkaldUrl('/', '?skald=', ORIGIN)).toEqual('');
+    });
+
     it('should switch off with an empty configuration or an empty query parameter', () => {
-      expect(resolveSkaldUrl('', '')).toEqual('');
-      expect(resolveSkaldUrl('http://localhost:8080', '?skald=')).toEqual('');
+      expect(resolveSkaldUrl('', '', ORIGIN)).toEqual('');
+      expect(
+        resolveSkaldUrl('http://localhost:8080', '?skald=', ORIGIN),
+      ).toEqual('');
     });
   });
 });
