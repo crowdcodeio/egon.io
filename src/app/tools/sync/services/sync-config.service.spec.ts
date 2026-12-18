@@ -24,13 +24,26 @@ describe('SyncConfigService', () => {
       );
     });
 
-    it('should let the query parameter override the configured URL', () => {
+    it('should let the query parameter name another service on this machine', () => {
       expect(
         resolveSkaldUrl(
           'http://localhost:8080',
-          '?skald=http%3A%2F%2Fmeeting-room%3A9090%2F',
+          '?skald=http%3A%2F%2F127.0.0.1%3A9090%2F',
         ),
-      ).toEqual('http://meeting-room:9090');
+      ).toEqual('http://127.0.0.1:9090');
+    });
+
+    it('should ignore a query parameter that names a foreign server', () => {
+      [
+        '?skald=http%3A%2F%2Fmeeting-room%3A9090%2F',
+        '?skald=https%3A%2F%2Flocalhost.evil.example',
+        '?skald=javascript%3Aalert(1)',
+        '?skald=nonsense',
+      ].forEach((search) =>
+        expect(resolveSkaldUrl('http://localhost:8080', search)).toEqual(
+          'http://localhost:8080',
+        ),
+      );
     });
 
     it('should switch off with an empty configuration or an empty query parameter', () => {

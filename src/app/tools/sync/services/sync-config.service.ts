@@ -23,10 +23,35 @@ export class SyncConfigService {
   readonly clientId = createClientId();
 }
 
-/** The query parameter `?skald=<url>` overrides the configured URL; `?skald=` switches the synchronisation off. */
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+
+/**
+ * The query parameter `?skald=<url>` overrides the configured URL; `?skald=` switches the synchronisation off.
+ * The override only takes a service on this machine: a link must not be able to point Egon at a foreign server,
+ * whose stories and icons would then be drawn here. Anything else falls back to the configured URL.
+ */
 export function resolveSkaldUrl(configuredUrl: string, search: string): string {
+  const configured = (configuredUrl ?? '').trim().replace(/\/+$/, '');
   const override = new URLSearchParams(search).get(SKALD_URL_QUERY_PARAMETER);
-  return (override ?? configuredUrl ?? '').trim().replace(/\/+$/, '');
+  if (override === null) {
+    return configured;
+  }
+  if (override.trim() === '') {
+    return '';
+  }
+  return localOrigin(override.trim()) ?? configured;
+}
+
+function localOrigin(url: string): string | undefined {
+  try {
+    const parsed = new URL(url);
+    const http = parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    return http && LOCAL_HOSTS.includes(parsed.hostname)
+      ? parsed.origin
+      : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 function createClientId(): string {
