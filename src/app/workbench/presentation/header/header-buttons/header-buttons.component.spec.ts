@@ -15,6 +15,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { StoryCreatorService } from '../../../../tools/replay/services/story-creator.service';
 import { preBuildTestStory } from '../../../../utils/testHelpers.spec';
 import { signal } from '@angular/core';
+import { SyncService } from '../../../../tools/sync/services/sync.service';
 
 describe('HeaderButtonsComponent', () => {
   let component: HeaderButtonsComponent;
@@ -60,6 +61,7 @@ describe('HeaderButtonsComponent', () => {
           DialogService,
           ExportService,
           ImportDomainStoryService,
+          SyncService,
         ),
       ],
     }).compileComponents();

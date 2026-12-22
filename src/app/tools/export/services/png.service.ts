@@ -106,7 +106,9 @@ export class PngService {
         elYDown = elYUp + sub[0].getBoundingClientRect().height;
       } else {
         const rects = element.getElementsByTagName('rect');
-        const outerRect = rects[rects.length - 1];
+        // connections carry no rect (anymore), their bounding box stands in for it
+        const outerRect =
+          rects[rects.length - 1] ?? this.createBoundingRect(element);
 
         const x = outerRect.getAttribute('x');
         const y = outerRect.getAttribute('y');
@@ -145,6 +147,16 @@ export class PngService {
       yUp,
       yDown,
     };
+  }
+
+  private createBoundingRect(element: Element): SVGRectElement {
+    const box = (element as SVGGraphicsElement).getBBox();
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', String(box.x));
+    rect.setAttribute('y', String(box.y));
+    rect.setAttribute('width', String(box.width));
+    rect.setAttribute('height', String(box.height));
+    return rect;
   }
 
   private prepareSVG(
@@ -275,6 +287,15 @@ export class PngService {
     const transform = viewport.getAttribute('transform');
     const translate = viewport.getAttribute('translate');
 
+    // these layers must not be part of the image; they are put back after serializing
+    const hiddenLayers = [layerResizers[0], layerOverlays[0]]
+      .filter((layer) => !!layer)
+      .map((layer) => ({
+        layer,
+        parent: layer.parentNode,
+        next: layer.nextSibling,
+      }));
+
     if (layerResizers[0]) {
       layerResizers[0].remove();
     }
@@ -291,6 +312,10 @@ export class PngService {
     }
 
     const svg = new XMLSerializer().serializeToString(outerSVGElement);
+
+    hiddenLayers
+      .reverse()
+      .forEach(({ layer, parent, next }) => parent?.insertBefore(layer, next));
 
     // re-add canvas scrolling and scaling
     if (transform) {

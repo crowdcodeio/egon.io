@@ -9,13 +9,14 @@ import {
 import { ReplayService } from '../../../../tools/replay/services/replay.service';
 import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
+import { SyncStatusComponent } from '../../../../tools/sync/presentation/sync-status/sync-status.component';
 
 @Component({
   selector: 'app-header-buttons',
   templateUrl: './header-buttons.component.html',
   styleUrls: ['./header-buttons.component.scss'],
 
-  imports: [CommonModule, MatButtonModule],
+  imports: [CommonModule, MatButtonModule, SyncStatusComponent],
 })
 export class HeaderButtonsComponent {
   private readonly replayService = inject(ReplayService);

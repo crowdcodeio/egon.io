@@ -1,0 +1,26 @@
+.disabled,
+.disabled span {
+  cursor: initial;
+  color: gray;
+}
+
+button {
+  padding: 0 6px 0 0px;
+  letter-spacing: 0.05em;
+}
+
+.buttonIcon {
+  font-weight: 100;
+  vertical-align: middle;
+}
+
+.syncState {
+  vertical-align: middle;
+  margin-right: 4px;
+  cursor: default;
+  color: #d32f2f;
+}
+
+.syncState.connected {
+  color: #43a047;
+}

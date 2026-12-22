@@ -1,5 +1,7 @@
 @if (!isReplaying()) {
   <div>
+    <app-sync-status />
+
     <button
       matButton
       [disabled]="!isReplayable()"

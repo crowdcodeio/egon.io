@@ -41,6 +41,7 @@ import { DragDirective } from './tools/import/directive/dragDrop.directive';
 import { ImportDomainStoryService } from 'src/app/tools/import/services/import-domain-story.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { OPEN_COLOR_PICKER_EVENT } from 'src/app/tools/modeler/diagram-js/features/diagramJSConstants';
+import { SyncService } from './tools/sync/services/sync.service';
 
 @Component({
   selector: 'app-root',
@@ -90,6 +91,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   private readonly dirtyFlagService = inject(DirtyFlagService);
   private readonly importDomainStoryService = inject(ImportDomainStoryService);
   private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly syncService = inject(SyncService);
 
   showSettings = this.settingsService.showSettings;
 
@@ -188,6 +190,10 @@ export class AppComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
+    if (this.syncService.enabled) {
+      // the story comes from the skald-service: no local draft, no storyUrl import
+      return;
+    }
     this.activatedRoute.queryParamMap.subscribe((queryParams) => {
       const urlToLoad = queryParams.get('storyUrl');
       const startReplay = queryParams.get('startReplay') === 'true';
